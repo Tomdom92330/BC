@@ -5,7 +5,7 @@ Two [Tampermonkey](https://www.tampermonkey.net/) / Violentmonkey userscripts fo
 | Script | What it does | Version | Install |
 |---|---|---|---|
 | **GGTS assistant (GG / GSG / GS)** | Answers the GGTS questions and carries out its orders (poses, activities, Futuristic equipment). | 5.1.2 | [BC_GGTS_Assistant.user.js](https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_GGTS_Assistant.user.js) |
-| **Auto suitcase hacker** | Hacks the Kidnappers League suitcases in your chat room, wave after wave. | 1.3.4 | [BC_Auto_Suitcases.user.js](https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js) |
+| **Auto suitcase hacker** | Hacks the Kidnappers League suitcases in your chat room, wave after wave. | 1.3.6 | [BC_Auto_Suitcases.user.js](https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js) |
 
 The two scripts are independent: install one or both.
 
@@ -85,7 +85,7 @@ Hacks the Kidnappers League suitcases of everyone in your chat room, then starts
 - **Works in waves**: it counts the `You find confidential club secrets worth $…` messages, and starts a new wave on the whole room once it has received as many payouts as players still being hacked.
 - **Handles people coming and going**: players who leave are no longer waited for; newcomers are hacked at the next pass (every 5 minutes) and join the current wave.
 - **Never gets stuck**: a hack takes about 5 minutes; if payouts are still missing 8 minutes after the last hack (hack interrupted, target not secured…), the next wave starts anyway.
-- **Counts only your own payouts**: the payout line carries the sender's member number, so messages from another account are ignored.
+- **Counts only your own, new payouts**: the payout line carries the sender's member number, so messages from another account are ignored; old payouts shown again (chat history restored by a mod…) are ignored too.
 - **Hides the chat spam**: the repeated `…'s data will be ready in 5 minutes. Make sure she is secure until then!` reminders are shown once per player, then hidden for 10 minutes. Only on your screen: nothing is blocked or deleted, other players see no difference.
 - **Starts on its own** every time the club page loads, and waits until you are in a chat room.
 - **Safe by design**: one pass at a time, never on yourself, skips the pass if a player's menu is open, stops after 3 errors in a row.
@@ -108,7 +108,7 @@ Nothing to do: join a chat room and the script starts. Open the console (**F12**
 | Command | What it does |
 |---|---|
 | `__suitcasesStatus()` | Shows whether it runs, the number of passes, the next pass time, the current wave and the payouts (`2/3`). |
-| `__suitcasesReset()` | Starts a new wave now (hacks the whole room again). |
+| `__suitcasesReset()` | Starts a new wave now (hacks the whole room again). At most once every 30 s. **Never put it in a Chrome "live expression"** (eye icon): it would be called several times a second. |
 | `__suitcasesStop()` | Stops the script until the page is reloaded. |
 
 ## Settings
@@ -168,6 +168,8 @@ The game function normally runs from a player's menu and calls `DialogLeave()` t
 - **4.7.x** – Kiss, Tickle, Spank and other activities unlocked; mittens *Gloves* mode; cuffs set; word matching for item names; *Retirer Futuristic* button.
 
 ### Auto suitcase hacker
+- **1.3.6** – `__suitcasesReset()` limited to once every 30 s (a Chrome live expression was restarting the wave forever).
+- **1.3.5** – Old payouts shown again (chat history, room re-entry) no longer start waves in a loop: payouts are only counted 4 minutes or more after the wave started, and not if their time is before the wave.
 - **1.3.4** – Automatic updates from this repository (`@updateURL` / `@downloadURL`).
 - **1.3.3** – Missing payouts: new wave 8 minutes after the last hack (was 15 minutes after the wave start). Only payouts sent by your own account are counted.
 - **1.3.2** – New wave on every page load (`RESET_ON_LOAD`).
