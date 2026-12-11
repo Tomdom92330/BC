@@ -29,8 +29,7 @@ A [Tampermonkey](https://www.tampermonkey.net/) userscript for **Bondage Club** 
 
 | Browser | Status |
 |---|---|
-| **Chrome / Edge** (PC) | Works. With Tampermonkey 5.3+, enable **"Allow User Scripts"**: right-click the Tampermonkey icon → *Manage extension* → turn on *Allow User Scripts* (or turn on Developer mode). |
-| **Firefox** (PC) | Works as is. |
+| **Chrome / Edge** (PC) | Works. With Tampermonkey 5.3+ and Violentmonkeyv2.50.0, enable **"Allow User Scripts"**: right-click the Tampermonkey icon → *Manage extension* → turn on *Allow User Scripts* (or turn on Developer mode). |
 | **Firefox for Android** | Works as is (Tampermonkey is available on Firefox for Android). |
 | **iPad / iPhone** | Not tested. Firefox on iOS has no extensions; Safari needs a userscript app (e.g. *Userscripts* or *Tampermonkey for Safari*). |
 
