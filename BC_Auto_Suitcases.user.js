@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bondage Club - Auto suitcase hacker
 // @namespace    local.bc.suitcases
-// @version      1.3.4
+// @version      1.3.5
 // @homepageURL  https://github.com/Tomdom92330/BC
 // @updateURL    https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js
 // @downloadURL  https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js
@@ -49,6 +49,7 @@ const main = function () {
   const MAX_PASSES = 0;                           // 0 = no limit; e.g. 24 = auto stop after 24 passes (~2 h) per page load
   const WAVE_TIMEOUT_MS = 8 * 60 * 1000;          // a hack takes ~5 min: payouts still missing 8 min after the LAST hack -> new wave
   const PAYOUT     = /You find confidential club secrets worth/; // one chat line per finished hack
+  const MIN_HACK_MS = 4 * 60 * 1000;              // a real payout never comes sooner than ~5 min after a hack
   const STATE_KEY  = 'bc-auto-suitcases-state';   // kept for this tab (survives a reload)
   const RESET_ON_LOAD = true;                     // true = every page load starts a new wave on the whole room;
                                                   // false = resume the wave saved before the reload
@@ -190,7 +191,23 @@ const main = function () {
       // The payout line carries the sender's member number (data-sender): count only ours.
       const me = window.Player?.MemberNumber, from = node.dataset?.sender;
       if (me && from && String(from) !== String(me)) return;
-      if (pending.size) { state.received++; save(); log(`Payout ${state.received}/${pending.size} received.`); checkWave(); }
+      if (!pending.size) return;
+      // Old payouts shown again (chat history restored by a mod, room re-entry...) must not count.
+      const now = Date.now(), since = now - state.waveStart;
+      if (!state.waveStart || since < MIN_HACK_MS) {
+        log(`Payout ignored: only ${Math.round(since / 1000)} s after the wave started (old message shown again?).`);
+        return;
+      }
+      const shown = /^(\d{1,2}):(\d{2})$/.exec(node.dataset?.time || '');
+      if (shown) {
+        const start = new Date(state.waveStart), msgTime = new Date(state.waveStart);
+        msgTime.setHours(+shown[1], +shown[2], 59, 999);
+        if (msgTime < start && start - msgTime < 12 * 3600 * 1000) { // older than the wave (not a midnight wrap)
+          log(`Payout ignored: message time ${node.dataset.time} is before the wave started.`);
+          return;
+        }
+      }
+      { state.received++; save(); log(`Payout ${state.received}/${pending.size} received.`); checkWave(); }
       return;
     }
     const m = REMINDER.exec(node.textContent || '');
