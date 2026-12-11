@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bondage Club - Auto suitcase hacker
 // @namespace    local.bc.suitcases
-// @version      1.3.2
+// @version      1.3.3
 // @description  Hacks every suitcase in the chat room, starts a new wave once all payouts are in, hides the repeated reminders.
 // @match        https://bondageeurope.com/*
 // @match        https://*.bondageeurope.com/*
@@ -44,7 +44,7 @@ const main = function () {
   const SUITCASE   = /^BountySuitcase(Empty)?$/;  // locked and unlocked suitcases
   const MAX_ERRORS = 3;                           // auto stop after 3 errors in a row
   const MAX_PASSES = 0;                           // 0 = no limit; e.g. 24 = auto stop after 24 passes (~2 h) per page load
-  const WAVE_TIMEOUT_MS = 15 * 60 * 1000;         // a payout never came (hack interrupted...): new wave anyway after 15 min
+  const WAVE_TIMEOUT_MS = 8 * 60 * 1000;          // a hack takes ~5 min: payouts still missing 8 min after the LAST hack -> new wave
   const PAYOUT     = /You find confidential club secrets worth/; // one chat line per finished hack
   const STATE_KEY  = 'bc-auto-suitcases-state';   // kept for this tab (survives a reload)
   const RESET_ON_LOAD = true;                     // true = every page load starts a new wave on the whole room;
@@ -57,7 +57,7 @@ const main = function () {
   // (players who left are no longer expected), a new wave starts on the whole room.
   // Newcomers are hacked by the normal pass every 5 minutes and join the current wave.
   const state = (() => {
-    const fresh = { done: [], pending: [], received: 0, wave: 1, waveStart: 0 };
+    const fresh = { done: [], pending: [], received: 0, wave: 1, waveStart: 0, lastHack: 0 };
     if (RESET_ON_LOAD) return fresh;
     try {
       const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null');
@@ -81,7 +81,7 @@ const main = function () {
   const schedule = ms => { clearTimeout(timer); nextAt = Date.now() + ms; timer = setTimeout(pass, ms); };
 
   function startNewWave(reason) {
-    state.wave++; state.received = 0; state.waveStart = 0;
+    state.wave++; state.received = 0; state.waveStart = 0; state.lastHack = 0;
     done.clear(); pending.clear(); save();
     log(`Wave ${state.wave}: ${reason}. Hacking the room again.`);
     lastNote = `wave ${state.wave} started (${reason})`;
@@ -105,7 +105,9 @@ const main = function () {
     }
     if (!pending.size) startNewWave('every player still being hacked left');
     else if (state.received >= pending.size) startNewWave(`${state.received} payout(s) received`);
-    else if (state.waveStart && Date.now() - state.waveStart > WAVE_TIMEOUT_MS) startNewWave('no payout for 15 minutes');
+    else if (Date.now() - (state.lastHack || state.waveStart || Date.now()) > WAVE_TIMEOUT_MS) {
+      startNewWave(`${pending.size - state.received} payout(s) missing 8 min after the last hack`);
+    }
   }
 
   // Starts the hack on one suitcase. The game function calls DialogLeave(), which is
@@ -152,6 +154,7 @@ const main = function () {
         done.add(C.MemberNumber); save(); // recorded BEFORE the call: no second attempt in this wave, even after an error
         if (hack(C)) {
           if (!pending.size && !state.waveStart) state.waveStart = Date.now();
+          state.lastHack = Date.now(); // the wave timeout counts from the last hack started
           pending.add(C.MemberNumber); save();
           log(`Hack started on ${C.Name}'s suitcase (wave ${state.wave}).`);
         }
@@ -181,6 +184,9 @@ const main = function () {
   const filterNode = node => {
     if (!(node instanceof HTMLElement)) return;
     if (PAYOUT.test(node.textContent || '')) {
+      // The payout line carries the sender's member number (data-sender): count only ours.
+      const me = window.Player?.MemberNumber, from = node.dataset?.sender;
+      if (me && from && String(from) !== String(me)) return;
       if (pending.size) { state.received++; save(); log(`Payout ${state.received}/${pending.size} received.`); checkWave(); }
       return;
     }
