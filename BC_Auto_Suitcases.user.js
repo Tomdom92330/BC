@@ -1,7 +1,10 @@
 // ==UserScript==
 // @name         Bondage Club - Auto suitcase hacker
 // @namespace    local.bc.suitcases
-// @version      1.3.3
+// @version      1.3.4
+// @homepageURL  https://github.com/Tomdom92330/BC
+// @updateURL    https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js
+// @downloadURL  https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js
 // @description  Hacks every suitcase in the chat room, starts a new wave once all payouts are in, hides the repeated reminders.
 // @match        https://bondageeurope.com/*
 // @match        https://*.bondageeurope.com/*

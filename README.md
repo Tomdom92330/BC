@@ -2,7 +2,7 @@
 
 A [Tampermonkey](https://www.tampermonkey.net/) userscript for **Bondage Club** that hacks the Kidnappers League suitcases of everyone in your chat room, then starts a new wave once all the payouts are in.
 
-**Version 1.3.3**
+**Version 1.3.4**
 
 ---
 
@@ -22,9 +22,11 @@ A [Tampermonkey](https://www.tampermonkey.net/) userscript for **Bondage Club** 
 ## Installation
 
 1. Install the **Tampermonkey** extension in your browser.
-2. Open the **Raw** link of `BC_Auto_Suitcases.user.js`: Tampermonkey shows its install page. Click **Install**.
+2. Open **[https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js](https://raw.githubusercontent.com/Tomdom92330/BC/main/BC_Auto_Suitcases.user.js)**: Tampermonkey or Violentmonkey shows its install page. Click **Install**.
    *(Or: Tampermonkey → Create a new script → paste the whole file → Save.)*
 3. Reload the club.
+
+**Updates are automatic**: the script checks this address and installs any newer version (Tampermonkey: once a day by default; to check now, use *Check for userscript updates* in its menu). Scripts pasted by hand before 1.3.4 must be reinstalled once from the link above.
 
 ### Browser notes
 
@@ -108,6 +110,7 @@ The game function normally runs from a player's menu and calls `DialogLeave()` t
 
 ## Changelog
 
+- **1.3.4** – Automatic updates from this repository (`@updateURL` / `@downloadURL`).
 - **1.3.3** – Missing payouts: new wave 8 minutes after the last hack (was 15 minutes after the wave start). Only payouts sent by your own account are counted.
 - **1.3.2** – New wave on every page load (`RESET_ON_LOAD`).
 - **1.3.1** – Fix: players were seen as gone while the room was loading, which stopped the waves.
